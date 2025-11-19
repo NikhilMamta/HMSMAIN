@@ -623,7 +623,7 @@ const generateSlipImage = (indent) => {
                 onClick={() => setActiveTab('history')}
                 className={`px-6 py-3 font-medium border-b-2 transition-colors ${
                   activeTab === 'history'
-                    ? 'border-blue-500 text-blue-600'
+                    ? 'border-green-500 text-green-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
@@ -719,7 +719,7 @@ const generateSlipImage = (indent) => {
                               <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded">Medicine</span>
                             )}
                             {indent.requestTypes.investigation && (
-                              <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded">Investigation</span>
+                              <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded">Investigation</span>
                             )}
                             {indent.requestTypes.package && (
                               <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded">Package</span>
@@ -733,7 +733,7 @@ const generateSlipImage = (indent) => {
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleView(indent)}
-                              className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                              className="p-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors"
                               title="View Details"
                             >
                               <Eye className="w-4 h-4" />
@@ -786,7 +786,7 @@ const generateSlipImage = (indent) => {
                   {historyIndents.length > 0 ? (
                     historyIndents.map((indent) => (
                       <tr key={indent.indentNumber} className="hover:bg-gray-50">
-                        <td className="px-6 py-4 text-sm font-medium text-blue-700">{indent.indentNumber}</td>
+                        <td className="px-6 py-4 text-sm font-medium text-green-700">{indent.indentNumber}</td>
                         <td className="px-6 py-4 text-sm">{indent.admissionNumber}</td>
                         <td className="px-6 py-4 text-sm">{indent.patientName}</td>
                         <td className="px-6 py-4 text-sm">{indent.uhidNumber}</td>
@@ -798,7 +798,7 @@ const generateSlipImage = (indent) => {
                               <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded">Medicine</span>
                             )}
                             {indent.requestTypes.investigation && (
-                              <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded">Investigation</span>
+                              <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded">Investigation</span>
                             )}
                             {indent.requestTypes.package && (
                               <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded">Package</span>
@@ -823,7 +823,7 @@ const generateSlipImage = (indent) => {
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleView(indent)}
-                              className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                              className="p-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors"
                               title="View Details"
                             >
                               <Eye className="w-4 h-4" />
@@ -969,7 +969,7 @@ const generateSlipImage = (indent) => {
                 <div className="mb-6">
                   <h3 className="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Investigation Advice</h3>
                   
-                  <div className="space-y-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <div className="space-y-4 p-4 bg-green-50 rounded-lg border border-green-200">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Priority *</label>
@@ -977,7 +977,7 @@ const generateSlipImage = (indent) => {
                           name="priority"
                           value={editFormData.investigationAdvice.priority}
                           onChange={handleInvestigationAdviceChange}
-                          className="w-full px-3 py-2 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-3 py-2 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                         >
                           <option value="High">High</option>
                           <option value="Medium">Medium</option>
@@ -991,7 +991,7 @@ const generateSlipImage = (indent) => {
                           name="adviceCategory"
                           value={editFormData.investigationAdvice.adviceCategory}
                           onChange={handleInvestigationAdviceChange}
-                          className="w-full px-3 py-2 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-3 py-2 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                         >
                           <option value="">Select Category</option>
                           <option value="Pathology">Pathology</option>
@@ -1014,7 +1014,7 @@ const generateSlipImage = (indent) => {
                                   type="checkbox"
                                   checked={editFormData.investigationAdvice.pathologyTests.includes(test)}
                                   onChange={() => handleAdviceCheckboxChange(test, 'pathology')}
-                                  className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                  className="mt-1 rounded border-gray-300 text-green-600 focus:ring-green-500"
                                 />
                                 <span className="text-sm text-gray-700">{test}</span>
                               </label>
@@ -1033,7 +1033,7 @@ const generateSlipImage = (indent) => {
                             name="radiologyType"
                             value={editFormData.investigationAdvice.radiologyType}
                             onChange={handleInvestigationAdviceChange}
-                            className="w-full px-3 py-2 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                           >
                             <option value="">Select Type</option>
                             <option value="X-ray">X-ray</option>
@@ -1055,7 +1055,7 @@ const generateSlipImage = (indent) => {
                                       type="checkbox"
                                       checked={editFormData.investigationAdvice.radiologyTests.includes(test)}
                                       onChange={() => handleAdviceCheckboxChange(test, 'radiology')}
-                                      className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                      className="mt-1 rounded border-gray-300 text-green-600 focus:ring-green-500"
                                     />
                                     <span className="text-sm text-gray-700">{test}</span>
                                   </label>
@@ -1076,7 +1076,7 @@ const generateSlipImage = (indent) => {
                         onChange={handleInvestigationAdviceChange}
                         rows="3"
                         placeholder="Add any additional notes or instructions..."
-                        className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                       />
                     </div>
                   </div>
@@ -1111,14 +1111,14 @@ const generateSlipImage = (indent) => {
       {viewModal && selectedIndent && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-blue-600 text-white px-6 py-4 flex justify-between items-center">
+            <div className="sticky top-0 bg-green-600 text-white px-6 py-4 flex justify-between items-center">
               <h2 className="text-xl font-bold">Indent Details - {selectedIndent.indentNumber}</h2>
               <button
                 onClick={() => {
                   setViewModal(false);
                   setSelectedIndent(null);
                 }}
-                className="text-white hover:bg-blue-700 rounded-full p-1"
+                className="text-white hover:bg-green-700 rounded-full p-1"
               >
                 <X className="w-6 h-6" />
               </button>
@@ -1184,7 +1184,7 @@ const generateSlipImage = (indent) => {
                     <span className="px-3 py-2 bg-green-100 text-green-700 text-sm rounded-lg font-medium">Medicine Slip</span>
                   )}
                   {selectedIndent.requestTypes.investigation && (
-                    <span className="px-3 py-2 bg-blue-100 text-blue-700 text-sm rounded-lg font-medium">Investigation</span>
+                    <span className="px-3 py-2 bg-green-100 text-green-700 text-sm rounded-lg font-medium">Investigation</span>
                   )}
                   {selectedIndent.requestTypes.package && (
                     <span className="px-3 py-2 bg-purple-100 text-purple-700 text-sm rounded-lg font-medium">Package</span>
@@ -1226,7 +1226,7 @@ const generateSlipImage = (indent) => {
               {selectedIndent.requestTypes.investigation && selectedIndent.investigationAdvice && (
                 <div className="mb-6">
                   <h3 className="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Investigation Advice</h3>
-                  <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <div className="p-4 bg-green-50 rounded-lg border border-green-200">
                     <div className="space-y-3 text-sm">
                       <div className="flex justify-between">
                         <span className="text-gray-600">Priority:</span>
@@ -1248,7 +1248,7 @@ const generateSlipImage = (indent) => {
                           <span className="text-gray-600">Pathology Tests ({selectedIndent.investigationAdvice.pathologyTests.length}):</span>
                           <div className="mt-2 flex flex-wrap gap-2">
                             {selectedIndent.investigationAdvice.pathologyTests.map((test, index) => (
-                              <span key={index} className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">
+                              <span key={index} className="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full">
                                 {test}
                               </span>
                             ))}
@@ -1322,7 +1322,7 @@ const generateSlipImage = (indent) => {
                     setViewModal(false);
                     setSelectedIndent(null);
                   }}
-                  className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium"
+                  className="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium"
                 >
                   Close
                 </button>

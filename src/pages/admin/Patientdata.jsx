@@ -162,7 +162,7 @@ const AdminHistoryCommitment = () => {
                 type="date"
                 value={dateRange.startDate}
                 onChange={(e) => handleDateChange("startDate", e.target.value)}
-                className="py-2 pr-3 pl-10 w-full text-sm rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-2 pr-3 pl-10 w-full text-sm rounded-md border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-transparent"
               />
             </div>
           </div>
@@ -178,7 +178,7 @@ const AdminHistoryCommitment = () => {
                 type="date"
                 value={dateRange.endDate}
                 onChange={(e) => handleDateChange("endDate", e.target.value)}
-                className="py-2 pr-3 pl-10 w-full text-sm rounded-md border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-2 pr-3 pl-10 w-full text-sm rounded-md border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-transparent"
               />
             </div>
           </div>
@@ -193,7 +193,7 @@ const AdminHistoryCommitment = () => {
               <select
                 value={selectedEmployee}
                 onChange={(e) => setSelectedEmployee(e.target.value)}
-                className="py-2 pr-8 pl-10 w-full text-sm bg-white rounded-md border border-gray-300 appearance-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-2 pr-8 pl-10 w-full text-sm bg-white rounded-md border border-gray-300 appearance-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
               >
                 <option value="all">All Employees</option>
                 {employees.map((emp) => (
@@ -215,7 +215,7 @@ const AdminHistoryCommitment = () => {
               <select
                 value={selectedTarget}
                 onChange={(e) => setSelectedTarget(e.target.value)}
-                className="py-2 pr-8 pl-10 w-full text-sm bg-white rounded-md border border-gray-300 appearance-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="py-2 pr-8 pl-10 w-full text-sm bg-white rounded-md border border-gray-300 appearance-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
               >
                 <option value="all">All Targets</option>
                 <option value="85">80-90%</option>
@@ -319,7 +319,7 @@ const AdminHistoryCommitment = () => {
                         <div className="flex gap-2 items-center">
                           <div className="w-12 h-2 bg-gray-200 rounded-full">
                             <div
-                              className="h-2 bg-blue-600 rounded-full"
+                              className="h-2 bg-green-600 rounded-full"
                               style={{
                                 width: `${Math.min(
                                   record.nextWeekPlannedWorkNotDone,
@@ -452,7 +452,7 @@ const AdminHistoryCommitment = () => {
                       <div className="flex flex-1 gap-2 justify-end items-center">
                         <div className="flex-shrink-0 w-20 h-2 bg-gray-200 rounded-full">
                           <div
-                            className="h-2 bg-blue-600 rounded-full"
+                            className="h-2 bg-green-600 rounded-full"
                             style={{
                               width: `${Math.min(
                                 record.nextWeekPlannedWorkNotDone,

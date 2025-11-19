@@ -113,7 +113,7 @@ const StoreMedicinePage = () => {
                 onClick={() => setActiveTab('history')}
                 className={`px-6 py-3 font-medium border-b-2 transition-colors ${
                   activeTab === 'history'
-                    ? 'border-blue-500 text-blue-600'
+                    ? 'border-green-500 text-green-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
@@ -159,7 +159,7 @@ const StoreMedicinePage = () => {
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleView(indent)}
-                              className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                              className="p-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors"
                               title="View Details"
                             >
                               <Eye className="w-4 h-4" />
@@ -222,7 +222,7 @@ const StoreMedicinePage = () => {
                   {historyIndents.length > 0 ? (
                     historyIndents.map((indent) => (
                       <tr key={indent.indentNumber} className="hover:bg-gray-50">
-                        <td className="px-6 py-4 text-sm font-medium text-blue-700">{indent.indentNumber}</td>
+                        <td className="px-6 py-4 text-sm font-medium text-green-700">{indent.indentNumber}</td>
                         <td className="px-6 py-4 text-sm">{indent.admissionNumber}</td>
                         <td className="px-6 py-4 text-sm">{indent.patientName}</td>
                         <td className="px-6 py-4 text-sm">{indent.uhidNumber}</td>
@@ -246,7 +246,7 @@ const StoreMedicinePage = () => {
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleView(indent)}
-                              className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                              className="p-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors"
                               title="View Details"
                             >
                               <Eye className="w-4 h-4" />
@@ -368,7 +368,7 @@ const StoreMedicinePage = () => {
                             <td className="px-4 py-3 text-sm">{index + 1}</td>
                             <td className="px-4 py-3 text-sm font-medium">{medicine.name}</td>
                             <td className="px-4 py-3 text-sm">
-                              <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                              <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
                                 {medicine.quantity}
                               </span>
                             </td>
@@ -398,7 +398,7 @@ const StoreMedicinePage = () => {
                   {selectedIndent.confirmedAt && (
                     <div className="flex items-center gap-4">
                       <span className="text-sm text-gray-600">Store Confirmed:</span>
-                      <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs rounded-full font-medium">
+                      <span className="px-3 py-1 bg-green-100 text-green-700 text-xs rounded-full font-medium">
                         Dispensed
                       </span>
                       <span className="text-sm text-gray-500">

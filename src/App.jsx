@@ -18,6 +18,12 @@ import Pathology from './pages/admin/Pathology';
 import PharmacyIndent from './pages/admin/PharmacyIndent';
 import PharmacyApproval from './pages/admin/PharmacyApproval';
 import PharmacyStore from './pages/admin/PharmacyStore';
+import DischargePatient from './pages/admin/Dischargepatient';
+import InitiationRMO from './pages/admin/InitiationRMO';
+import CompleteFileWork from './pages/admin/CompleteFileWork';
+import ConcernDepartment from './pages/admin/ConcernDepartment';
+import ConcernAuthority from './pages/admin/ConcernAuthority';
+import DischargeBill from './pages/admin/DischargeBill';
 
 function App() {
   const { user, loading } = useAuth();
@@ -76,6 +82,14 @@ function App() {
         <Route path="pharmacy/indent" element={<PharmacyIndent />} />
         <Route path="pharmacy/approval" element={<PharmacyApproval />} />
         <Route path="pharmacy/store" element={<PharmacyStore />} />
+        
+        {/* Discharge Routes */}
+        <Route path="discharge/patient" element={<DischargePatient />} />
+        <Route path="discharge/initiation" element={<InitiationRMO />} />
+        <Route path="discharge/complete-file" element={<CompleteFileWork />} />
+        <Route path="discharge/concern-department" element={<ConcernDepartment />} />
+        <Route path="discharge/concern-authority" element={<ConcernAuthority />} />
+        <Route path="discharge/bill" element={<DischargeBill />} />
       </Route>
       
       {/* Root route */}
@@ -97,7 +111,7 @@ function RequireAuth({ children, role }) {
   
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-[80vh] flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );

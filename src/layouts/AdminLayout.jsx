@@ -1,28 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, LogOut, Menu, X, LineChart, History, ChevronDown, ChevronRight, FlaskConical, Pill, UserCheck } from 'lucide-react';
 
-// Mock Auth Context for demo
-const useAuth = () => ({
-  user: {
-    name: 'Admin User',
-    image: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=600'
-  },
-  logout: () => console.log('Logout clicked')
-});
-
-// Mock Footer component
-const Footer = () => (
-  <footer className="bg-white border-t border-gray-200 fixed bottom-0 left-0 right-0 z-30 h-10 sm:h-12">
-    <div className="px-4 h-full flex items-center justify-center">
-      <p className="text-xs sm:text-sm text-gray-600">© 2024 HMS. All rights reserved.</p>
-    </div>
-  </footer>
-);
+// Import the actual useAuth from your context
+import { useAuth } from '../contexts/AuthContext';
+// Import Footer component
+import Footer from '../components/Footer';
 
 const AdminLayout = () => {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [admissionOpen, setAdmissionOpen] = useState(false);
   const [ipdOpen, setIpdOpen] = useState(false);
@@ -65,6 +53,11 @@ const AdminLayout = () => {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
@@ -119,9 +112,9 @@ const AdminLayout = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-[80vh] flex flex-col bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 fixed top-0 left-0 right-0 z-30 h-16 sm:h-18 shadow-sm">
+      <header className="bg-white border-t border-gray-200 fixed top-0 left-0 right-0 z-30 h-16 sm:h-18 shadow-sm">
         <div className="px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between max-w-full">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <button 
@@ -150,7 +143,7 @@ const AdminLayout = () => {
               </div>
             )}
             <button 
-              onClick={logout}
+              onClick={handleLogout}
               className="inline-flex items-center gap-1.5 sm:gap-2 text-gray-500 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-md px-2 sm:px-3 py-1.5 sm:py-2 transition-colors"
             >
               <LogOut size={16} className="sm:w-5 sm:h-5" />

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -147,10 +148,19 @@ const PatientAdmissionSystem = () => {
   const loadIpdPatients = () => {
     try {
       const storedPatients = localStorage.getItem('admissionPatients');
+      const storedIpdRecords = localStorage.getItem('ipdAdmissionRecords');
+      
       if (storedPatients) {
         const allPatients = JSON.parse(storedPatients);
+        const admittedAdmissionNumbers = storedIpdRecords 
+          ? JSON.parse(storedIpdRecords).map(p => p.admissionNumber)
+          : [];
+        
+        // Filter out patients who have already been admitted
         const ipdOnly = allPatients.filter(
-          (p) => p.department === 'IPD' && p.status === 'assigned'
+          (p) => p.department === 'IPD' && 
+                 p.status === 'assigned' && 
+                 !admittedAdmissionNumbers.includes(p.admissionNo)
         );
         setIpdPatients(ipdOnly);
       }
@@ -218,6 +228,7 @@ const PatientAdmissionSystem = () => {
           fatherHusband: selectedPatient.attenderName || '',
           age: selectedPatient.age || '',
           gender: selectedPatient.gender || '',
+          dob: selectedPatient.dateOfBirth || '',
           admissionPurpose: selectedPatient.reasonForVisit || '',
         }));
       }
@@ -264,7 +275,10 @@ const PatientAdmissionSystem = () => {
       }
 
       localStorage.setItem('ipdAdmissionRecords', JSON.stringify(records));
+      
+      // Reload data to update dropdown and table
       loadAllPatients();
+      loadIpdPatients();
 
       handleReset();
       setShowModal(false);
@@ -363,7 +377,7 @@ const PatientAdmissionSystem = () => {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-2 md:p-6">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-green-100 p-2 md:p-6">
       <div className="max-w-7xl mx-auto">
         {/* Search Bar */}
         <div className="bg-white rounded-xl shadow-lg p-4 md:p-6 mb-6">
@@ -375,7 +389,7 @@ const PatientAdmissionSystem = () => {
                 placeholder="Search by name, registration number, IPD number, or phone..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
               />
             </div>
             <button
@@ -384,7 +398,7 @@ const PatientAdmissionSystem = () => {
                 handleReset();
                 setShowModal(true);
               }}
-              className="flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-all shadow-md hover:shadow-lg whitespace-nowrap w-full md:w-auto"
+              className="flex items-center justify-center gap-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-all shadow-md hover:shadow-lg whitespace-nowrap w-full md:w-auto"
             >
               <Plus className="w-5 h-5" />
               Add New Patient
@@ -395,7 +409,7 @@ const PatientAdmissionSystem = () => {
                 loadAllPatients();
                 alert('Data refreshed!');
               }}
-              className="flex items-center justify-center gap-2 bg-slate-600 text-white px-6 py-3 rounded-lg hover:bg-slate-700 transition-all w-full md:w-auto"
+              className="flex items-center justify-center gap-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-all w-full md:w-auto"
             >
               <RefreshCw className="w-5 h-5" />
               Refresh
@@ -405,113 +419,115 @@ const PatientAdmissionSystem = () => {
 
         {/* Patient Table Container */}
         <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-          {/* Desktop Table View */}
-          <div className="hidden md:block overflow-auto max-h-[60vh]">
-            <table className="w-full">
-              <thead className="bg-slate-900 text-white sticky top-0 z-10">
-                <tr>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide">
-                    Action
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
-                    Timestamp
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide">
-                    IPD Number
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden md:table-cell">
-                    Admission No.
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide">
-                    Patient Name
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
-                    Father/Husband
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
-                    Department
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden md:table-cell">
-                    Mobile
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
-                    Location
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
-                    Ward
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
-                    Room
-                  </th>
-                  <th className="px-4 py-3 text-left text-sm font-bold tracking-wide">
-                    Bed No.
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {filteredPatients.length === 0 ? (
+          {/* Desktop Table View with Fixed Header */}
+          <div className="hidden md:block overflow-hidden">
+            <div className="overflow-x-auto overflow-y-auto max-h-[60vh]">
+              <table className="w-full">
+                <thead className="bg-green-600 text-white sticky top-0 z-10 shadow-md">
                   <tr>
-                    <td colSpan="12">
-                      <NoDataComponent />
-                    </td>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide">
+                      Action
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
+                      Timestamp
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide">
+                      IPD Number
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden md:table-cell">
+                      Admission No.
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide">
+                      Patient Name
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
+                      Father/Husband
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
+                      Department
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden md:table-cell">
+                      Mobile
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
+                      Location
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
+                      Ward
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide hidden lg:table-cell">
+                      Room
+                    </th>
+                    <th className="px-4 py-3 text-left text-sm font-bold tracking-wide">
+                      Bed No.
+                    </th>
                   </tr>
-                ) : (
-                  filteredPatients.map((patient) => (
-                    <tr
-                      key={patient.id}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      <td className="px-4 py-3">
-                        <button
-                          onClick={() => handleEdit(patient)}
-                          className="flex items-center gap-1 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors"
-                        >
-                          <Edit className="w-4 h-4" />
-                          Edit
-                        </button>
-                      </td>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
-                        {patient.timestamp}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-bold text-purple-600">
-                        {patient.ipdNumber}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-semibold text-blue-600 hidden md:table-cell">
-                        {patient.admissionNumber}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-semibold text-gray-900">
-                        {patient.patientName}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
-                        {patient.fatherHusband}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
-                        {patient.department}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden md:table-cell">
-                        {patient.mobileNumber}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
-                        {patient.locationStatus}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
-                        {patient.wardType}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
-                        {patient.room}
-                      </td>
-                      <td className="px-4 py-3 text-sm font-semibold text-green-600">
-                        {patient.bedNo}
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {filteredPatients.length === 0 ? (
+                    <tr>
+                      <td colSpan="12">
+                        <NoDataComponent />
                       </td>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  ) : (
+                    filteredPatients.map((patient) => (
+                      <tr
+                        key={patient.id}
+                        className="hover:bg-green-50 transition-colors"
+                      >
+                        <td className="px-4 py-3">
+                          <button
+                            onClick={() => handleEdit(patient)}
+                            className="flex items-center gap-1 bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 transition-colors"
+                          >
+                            <Edit className="w-4 h-4" />
+                            Edit
+                          </button>
+                        </td>
+                        <td className="px-4 py-3 text-sm font-medium text-green-600 hidden lg:table-cell">
+                          {patient.timestamp}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-bold text-purple-600">
+                          {patient.ipdNumber}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-semibold text-green-600 hidden md:table-cell">
+                          {patient.admissionNumber}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-semibold text-gray-900">
+                          {patient.patientName}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
+                          {patient.fatherHusband}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
+                          {patient.department}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden md:table-cell">
+                          {patient.mobileNumber}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
+                          {patient.locationStatus}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
+                          {patient.wardType}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-medium text-gray-700 hidden lg:table-cell">
+                          {patient.room}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-semibold text-green-600">
+                          {patient.bedNo}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          {/* Mobile Card View (Updated) */}
-          <div className="md:hidden p-4 space-y-4 bg-slate-100">
+          {/* Mobile Card View */}
+          <div className="md:hidden p-4 space-y-4 bg-green-50">
             {filteredPatients.length === 0 ? (
               <NoDataComponent />
             ) : (
@@ -524,7 +540,7 @@ const PatientAdmissionSystem = () => {
                   <div className="p-4 bg-white border-b border-gray-200">
                     <div className="flex justify-between items-start">
                       <div>
-                        <h3 className="text-lg font-bold text-blue-700">
+                        <h3 className="text-lg font-bold text-green-700">
                           {patient.patientName}
                         </h3>
                         <p className="text-sm font-semibold text-purple-600">
@@ -533,7 +549,7 @@ const PatientAdmissionSystem = () => {
                       </div>
                       <button
                         onClick={() => handleEdit(patient)}
-                        className="flex-shrink-0 flex items-center gap-1.5 bg-blue-600 text-white px-3 py-1.5 rounded-md text-xs font-medium hover:bg-blue-700 transition-colors"
+                        className="flex-shrink-0 flex items-center gap-1.5 bg-green-600 text-white px-3 py-1.5 rounded-md text-xs font-medium hover:bg-green-700 transition-colors"
                       >
                         <Edit className="w-3.5 h-3.5" />
                         Edit
@@ -563,7 +579,7 @@ const PatientAdmissionSystem = () => {
                   </div>
 
                   {/* Other Details */}
-                  <div className="p-4 border-t border-gray-200 bg-slate-50/80">
+                  <div className="p-4 border-t border-gray-200 bg-green-50/80">
                     <div className="grid grid-cols-2 gap-x-4 gap-y-3.5">
                       <div className="flex items-start gap-2">
                         <UserSquare className="w-4 h-4 text-gray-400 mt-0.5 flex-shrink-0" />
@@ -571,7 +587,7 @@ const PatientAdmissionSystem = () => {
                           <span className="text-xs font-medium text-gray-500">
                             Admission No.
                           </span>
-                          <p className="text-sm font-semibold text-blue-600">
+                          <p className="text-sm font-semibold text-green-600">
                             {patient.admissionNumber}
                           </p>
                         </div>
@@ -622,13 +638,13 @@ const PatientAdmissionSystem = () => {
           <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 flex items-start md:items-center justify-center p-4 overflow-y-auto">
             <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-full md:max-h-[90vh] overflow-y-auto my-4 md:my-8">
               {/* Modal Header */}
-              <div className="bg-slate-900 text-white p-4 md:p-6 sticky top-0 z-10 rounded-t-xl">
+              <div className="bg-green-700 text-white p-4 md:p-6 sticky top-0 z-10 rounded-t-xl">
                 <div className="flex justify-between items-center">
                   <div>
                     <h2 className="text-xl md:text-2xl font-bold">
                       {editingPatient ? 'Edit IPD Patient' : 'IPD Patient Admission'}
                     </h2>
-                    <p className="text-slate-300 text-sm mt-1">
+                    <p className="text-green-100 text-sm mt-1">
                       {editingPatient
                         ? 'Update IPD patient information'
                         : 'Register IPD patients from department selection'}
@@ -651,7 +667,7 @@ const PatientAdmissionSystem = () => {
               <form onSubmit={handleSubmit} className="p-4 md:p-8">
                 {/* Registration & Basic Info */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-green-200">
                     Registration & Basic Information
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -666,7 +682,7 @@ const PatientAdmissionSystem = () => {
                         onChange={handleRegistrationChange}
                         required
                         disabled={editingPatient !== null}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent disabled:bg-gray-100"
                       >
                         <option value="">Select IPD Patient</option>
                         {ipdPatients.map((patient) => (
@@ -676,7 +692,9 @@ const PatientAdmissionSystem = () => {
                         ))}
                       </select>
                       <p className="text-xs text-gray-500 mt-1">
-                        Select from assigned IPD patients
+                        {ipdPatients.length === 0 
+                          ? 'No available IPD patients. All patients have been admitted.'
+                          : 'Select from available IPD patients'}
                       </p>
                     </div>
 
@@ -704,7 +722,7 @@ const PatientAdmissionSystem = () => {
                         value={formData.patientName}
                         onChange={handleInputChange}
                         required
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -717,7 +735,7 @@ const PatientAdmissionSystem = () => {
                         name="fatherHusband"
                         value={formData.fatherHusband}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -732,7 +750,7 @@ const PatientAdmissionSystem = () => {
                         onChange={handleInputChange}
                         min="0"
                         max="150"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -744,7 +762,7 @@ const PatientAdmissionSystem = () => {
                         name="gender"
                         value={formData.gender}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Gender</option>
                         <option value="Male">Male</option>
@@ -762,7 +780,7 @@ const PatientAdmissionSystem = () => {
                         name="dob"
                         value={formData.dob}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -770,7 +788,7 @@ const PatientAdmissionSystem = () => {
 
                 {/* Contact Information */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-green-200">
                     Contact Information
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -783,7 +801,7 @@ const PatientAdmissionSystem = () => {
                         name="phoneNumber"
                         value={formData.phoneNumber}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -796,7 +814,7 @@ const PatientAdmissionSystem = () => {
                         name="mobileNumber"
                         value={formData.mobileNumber}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -809,7 +827,7 @@ const PatientAdmissionSystem = () => {
                         name="emailId"
                         value={formData.emailId}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -817,7 +835,7 @@ const PatientAdmissionSystem = () => {
 
                 {/* Address Information */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-green-200">
                     Address Information
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -830,7 +848,7 @@ const PatientAdmissionSystem = () => {
                         name="houseStreet"
                         value={formData.houseStreet}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -843,7 +861,7 @@ const PatientAdmissionSystem = () => {
                         name="areaColony"
                         value={formData.areaColony}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -856,7 +874,7 @@ const PatientAdmissionSystem = () => {
                         name="landmark"
                         value={formData.landmark}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -868,7 +886,7 @@ const PatientAdmissionSystem = () => {
                         name="state"
                         value={formData.state}
                         onChange={handleStateChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select State</option>
                         {dropdownData.states.map((state) => (
@@ -888,7 +906,7 @@ const PatientAdmissionSystem = () => {
                         value={formData.city}
                         onChange={handleInputChange}
                         disabled={!formData.state}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent disabled:bg-gray-100"
                       >
                         <option value="">Select State First</option>
                         {formData.state &&
@@ -909,7 +927,7 @@ const PatientAdmissionSystem = () => {
                         name="pincode"
                         value={formData.pincode}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -922,7 +940,7 @@ const PatientAdmissionSystem = () => {
                         name="country"
                         value={formData.country}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -930,7 +948,7 @@ const PatientAdmissionSystem = () => {
 
                 {/* Medical Information */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-green-200">
                     Medical Information
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -943,7 +961,7 @@ const PatientAdmissionSystem = () => {
                         value={formData.department}
                         onChange={handleInputChange}
                         required
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Department</option>
                         {dropdownData.departments.map((dept) => (
@@ -962,7 +980,7 @@ const PatientAdmissionSystem = () => {
                         name="referByDr"
                         value={formData.referByDr}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Doctor</option>
                         {dropdownData.doctors.map((doc) => (
@@ -981,7 +999,7 @@ const PatientAdmissionSystem = () => {
                         name="consultantDr"
                         value={formData.consultantDr}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Doctor</option>
                         {dropdownData.doctors.map((doc) => (
@@ -1000,7 +1018,7 @@ const PatientAdmissionSystem = () => {
                         name="patCategory"
                         value={formData.patCategory}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Category</option>
                         {dropdownData.patCategories.map((cat) => (
@@ -1019,7 +1037,7 @@ const PatientAdmissionSystem = () => {
                         name="patientCase"
                         value={formData.patientCase}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Case</option>
                         {dropdownData.patientCases.map((c) => (
@@ -1038,7 +1056,7 @@ const PatientAdmissionSystem = () => {
                         name="medicalSurgical"
                         value={formData.medicalSurgical}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Type</option>
                         <option value="Medical">Medical</option>
@@ -1056,7 +1074,7 @@ const PatientAdmissionSystem = () => {
                         name="healthCardNo"
                         value={formData.healthCardNo}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -1069,7 +1087,7 @@ const PatientAdmissionSystem = () => {
                         name="admissionPurpose"
                         value={formData.admissionPurpose}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -1077,7 +1095,7 @@ const PatientAdmissionSystem = () => {
 
                 {/* Location & Bed Details */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-green-200">
                     Location & Bed Details
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -1089,7 +1107,7 @@ const PatientAdmissionSystem = () => {
                         name="locationStatus"
                         value={formData.locationStatus}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Location</option>
                         {dropdownData.locationStatus.map((loc) => (
@@ -1108,7 +1126,7 @@ const PatientAdmissionSystem = () => {
                         name="wardNo"
                         value={formData.wardNo}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Ward</option>
                         {dropdownData.wards.map((ward) => (
@@ -1127,7 +1145,7 @@ const PatientAdmissionSystem = () => {
                         name="roomNo"
                         value={formData.roomNo}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Room</option>
                         {dropdownData.rooms.map((room) => (
@@ -1154,7 +1172,7 @@ const PatientAdmissionSystem = () => {
                         <button
                           type="button"
                           onClick={() => setShowBedModal(true)}
-                          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
                         >
                           ...
                         </button>
@@ -1208,7 +1226,7 @@ const PatientAdmissionSystem = () => {
                         name="bedTariff"
                         value={formData.bedTariff}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Tariff</option>
                         <option value="Standard">Standard</option>
@@ -1221,7 +1239,7 @@ const PatientAdmissionSystem = () => {
 
                 {/* Kin Information */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-green-200">
                     Kin Information
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -1234,7 +1252,7 @@ const PatientAdmissionSystem = () => {
                         name="kinName"
                         value={formData.kinName}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -1247,7 +1265,7 @@ const PatientAdmissionSystem = () => {
                         name="kinRelation"
                         value={formData.kinRelation}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -1260,7 +1278,7 @@ const PatientAdmissionSystem = () => {
                         name="kinMobile"
                         value={formData.kinMobile}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -1268,7 +1286,7 @@ const PatientAdmissionSystem = () => {
 
                 {/* Financial Information */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-green-200">
                     Financial Information
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -1282,7 +1300,7 @@ const PatientAdmissionSystem = () => {
                         value={formData.advanceAmount}
                         onChange={handleInputChange}
                         step="0.01"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -1294,7 +1312,7 @@ const PatientAdmissionSystem = () => {
                         name="drVisitTariff"
                         value={formData.drVisitTariff}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Tariff</option>
                         {dropdownData.drVisitTariffs.map((tariff) => (
@@ -1314,7 +1332,7 @@ const PatientAdmissionSystem = () => {
                         name="packageName"
                         value={formData.packageName}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -1328,7 +1346,7 @@ const PatientAdmissionSystem = () => {
                         value={formData.pkgAmount}
                         onChange={handleInputChange}
                         step="0.01"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -1341,7 +1359,7 @@ const PatientAdmissionSystem = () => {
                         name="expTariff"
                         value={formData.expTariff}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -1349,7 +1367,7 @@ const PatientAdmissionSystem = () => {
 
                 {/* Additional Information */}
                 <div className="mb-8">
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-gray-200">
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b-2 border-green-200">
                     Additional Information
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -1361,7 +1379,7 @@ const PatientAdmissionSystem = () => {
                         name="otherServices"
                         value={formData.otherServices}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Service</option>
                         {dropdownData.otherServices.map((service) => (
@@ -1381,7 +1399,7 @@ const PatientAdmissionSystem = () => {
                         name="vipDetails"
                         value={formData.vipDetails}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -1394,7 +1412,7 @@ const PatientAdmissionSystem = () => {
                         name="religion"
                         value={formData.religion}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -1406,7 +1424,7 @@ const PatientAdmissionSystem = () => {
                         name="maritalStatus"
                         value={formData.maritalStatus}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       >
                         <option value="">Select Status</option>
                         <option value="Single">Single</option>
@@ -1425,7 +1443,7 @@ const PatientAdmissionSystem = () => {
                         name="attempt"
                         value={formData.attempt}
                         onChange={handleInputChange}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
 
@@ -1439,7 +1457,7 @@ const PatientAdmissionSystem = () => {
                         onChange={handleInputChange}
                         rows="3"
                         placeholder="Enter any additional remarks..."
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
                       />
                     </div>
                   </div>
@@ -1449,7 +1467,7 @@ const PatientAdmissionSystem = () => {
                 <div className="flex flex-col md:flex-row flex-wrap gap-3 justify-center pt-6 border-t border-gray-200">
                   <button
                     type="submit"
-                    className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all font-medium shadow-sm hover:shadow-md w-full md:w-auto"
+                    className="px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all font-medium shadow-sm hover:shadow-md w-full md:w-auto"
                   >
                     {editingPatient ? 'Update' : 'Save'}
                   </button>

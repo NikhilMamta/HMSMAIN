@@ -1,5 +1,6 @@
+
 import React, { useState, useEffect } from 'react';
-import { Building2, Users, X, CheckCircle, Clock, Activity, AlertTriangle } from 'lucide-react';
+import { Building2, Users, X, CheckCircle, Clock, Activity, AlertTriangle, Search } from 'lucide-react';
 
 const DepartmentSelection = () => {
   const [pendingPatients, setPendingPatients] = useState([]);
@@ -9,6 +10,7 @@ const DepartmentSelection = () => {
   const [selectedDepartment, setSelectedDepartment] = useState('');
   const [activeView, setActiveView] = useState('pending');
   const [assignError, setAssignError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [stats, setStats] = useState({
     total: 0,
     pending: 0,
@@ -17,7 +19,6 @@ const DepartmentSelection = () => {
     emergency: 0
   });
 
-  // Load patients from localStorage on component mount
   useEffect(() => {
     loadPatients();
     
@@ -115,7 +116,6 @@ const DepartmentSelection = () => {
      }
   };
 
-  // Format date from YYYY-MM-DD to DD/MM/YYYY
   const formatDOBForDisplay = (dateString) => {
     if (!dateString) return 'N/A';
     const [year, month, day] = dateString.split('-');
@@ -135,17 +135,33 @@ const DepartmentSelection = () => {
     }
   };
 
+  const filterPatients = (patients) => {
+    if (!searchQuery.trim()) return patients;
+    
+    const query = searchQuery.toLowerCase();
+    return patients.filter(patient => 
+      patient.admissionNo?.toLowerCase().includes(query) ||
+      patient.patientName?.toLowerCase().includes(query) ||
+      patient.phoneNumber?.toLowerCase().includes(query) ||
+      patient.attenderName?.toLowerCase().includes(query) ||
+      patient.attenderMobile?.toLowerCase().includes(query) ||
+      patient.department?.toLowerCase().includes(query)
+    );
+  };
+
+  const filteredPendingPatients = filterPatients(pendingPatients);
+  const filteredHistoryPatients = filterPatients(historyPatients);
+
   return (
-    <div className="p-3 space-y-4 md:p-6 bg-gray-50 min-h-screen">
-      {/* Stats Cards */}
+    <div className="p-3 space-y-4 md:p-6 bg-gray-50 min-h-[75vh]">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 md:gap-4">
         <div className="p-3 bg-white rounded-lg border border-gray-200 shadow-sm md:p-4">
           <div className="flex flex-col gap-2">
             <div className="flex justify-between items-start">
               <p className="text-xs text-gray-600 md:text-sm">Total Patients</p>
-              <Users className="w-4 h-4 text-blue-600 md:w-5 md:h-5" />
+              <Users className="w-4 h-4 text-green-600 md:w-5 md:h-5" />
             </div>
-            <p className="text-xl font-bold text-blue-600 md:text-2xl">{stats.total}</p>
+            <p className="text-xl font-bold text-green-600 md:text-2xl">{stats.total}</p>
           </div>
         </div>
 
@@ -190,8 +206,33 @@ const DepartmentSelection = () => {
         </div>
       </div>
 
-      {/* View Toggles */}
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search by admission number, patient name, phone, attender name, or department..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+        {searchQuery && (
+          <p className="mt-2 text-sm text-gray-600">
+            Found {activeView === 'pending' ? filteredPendingPatients.length : filteredHistoryPatients.length} results
+          </p>
+        )}
+      </div>
+
+      <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
         <div className="flex border-b border-gray-200">
           <button
             onClick={() => setActiveView('pending')}
@@ -217,34 +258,33 @@ const DepartmentSelection = () => {
           </button>
         </div>
 
-        {/* Pending View */}
         {activeView === 'pending' ? (
           <>
             <div className="hidden md:block">
-              <div className="overflow-x-auto">
+              <div className="overflow-auto" style={{ maxHeight: 'calc(105vh - 400px)' }}>
                 <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
+                  <thead className="bg-gray-50 sticky top-0 z-10 shadow-sm">
                     <tr>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Action</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Admission No</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Patient Name</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Phone Number</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Attender Name</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Attender Mobile</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">DOB</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Reason For Visit</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Age</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Gender</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Action</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Admission No</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Patient Name</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Phone Number</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Attender Name</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Attender Mobile</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">DOB</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Reason For Visit</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Age</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Gender</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {pendingPatients.length > 0 ? (
-                      pendingPatients.map((patient) => (
+                    {filteredPendingPatients.length > 0 ? (
+                      filteredPendingPatients.map((patient) => (
                         <tr key={patient.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3 whitespace-nowrap">
                             <button
                               onClick={() => handleAssignClick(patient)}
-                              className="px-3 py-1.5 text-sm text-white bg-blue-600 rounded-lg shadow-sm hover:bg-blue-700"
+                              className="px-3 py-1.5 text-sm text-white bg-green-600 rounded-lg shadow-sm hover:bg-green-700 transition-colors"
                             >
                               Assign
                             </button>
@@ -282,8 +322,12 @@ const DepartmentSelection = () => {
                       <tr>
                         <td colSpan="10" className="px-4 py-8 text-center text-gray-500">
                           <Clock className="mx-auto mb-2 w-12 h-12 text-gray-300" />
-                          <p className="text-lg font-medium text-gray-900">No pending assignments</p>
-                          <p className="text-sm">All new patients will appear here</p>
+                          <p className="text-lg font-medium text-gray-900">
+                            {searchQuery ? 'No patients found matching your search' : 'No pending assignments'}
+                          </p>
+                          <p className="text-sm">
+                            {searchQuery ? 'Try different search terms' : 'All new patients will appear here'}
+                          </p>
                         </td>
                       </tr>
                     )}
@@ -293,12 +337,12 @@ const DepartmentSelection = () => {
             </div>
 
             <div className="p-4 space-y-3 md:hidden">
-              {pendingPatients.length > 0 ? (
-                pendingPatients.map((patient) => (
+              {filteredPendingPatients.length > 0 ? (
+                filteredPendingPatients.map((patient) => (
                   <div key={patient.id} className="p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex-1">
-                        <div className="text-xs font-medium text-blue-600 mb-1">
+                        <div className="text-xs font-medium text-green-600 mb-1">
                           {patient.admissionNo}
                         </div>
                         <h3 className="text-sm font-semibold text-gray-900">
@@ -307,7 +351,7 @@ const DepartmentSelection = () => {
                       </div>
                       <button
                         onClick={() => handleAssignClick(patient)}
-                        className="px-3 py-1.5 text-xs text-white bg-blue-600 rounded-lg shadow-sm hover:bg-blue-700"
+                        className="px-3 py-1.5 text-xs text-white bg-green-600 rounded-lg shadow-sm hover:bg-green-700"
                       >
                         Assign
                       </button>
@@ -343,7 +387,9 @@ const DepartmentSelection = () => {
               ) : (
                 <div className="p-8 text-center bg-white">
                   <Clock className="mx-auto mb-2 w-12 h-12 text-gray-300" />
-                  <p className="text-sm font-medium text-gray-900">No pending assignments</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    {searchQuery ? 'No patients found' : 'No pending assignments'}
+                  </p>
                 </div>
               )}
             </div>
@@ -351,26 +397,26 @@ const DepartmentSelection = () => {
         ) : (
           <>
             <div className="hidden md:block">
-              <div className="overflow-x-auto">
+              <div className="overflow-auto" style={{ maxHeight: 'calc(100vh - 400px)' }}>
                 <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
+                  <thead className="bg-gray-50 sticky top-0 z-10 shadow-sm">
                     <tr>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Department</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Admission No</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Patient Name</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Phone Number</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Attender Name</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Attender Mobile</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">DOB</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Reason For Visit</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Age</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Gender</th>
-                      <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Date Assigned</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Department</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Admission No</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Patient Name</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Phone Number</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Attender Name</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Attender Mobile</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">DOB</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Reason For Visit</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Age</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Gender</th>
+                      <th className="px-4 py-3 text-xs font-semibold tracking-wider text-left text-gray-700 uppercase bg-gray-50 border-b-2 border-gray-200">Date Assigned</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {historyPatients.length > 0 ? (
-                      historyPatients.map((patient) => (
+                    {filteredHistoryPatients.length > 0 ? (
+                      filteredHistoryPatients.map((patient) => (
                         <tr key={patient.id} className="hover:bg-gray-50">
                           <td className="px-4 py-3 whitespace-nowrap">
                             <span className={`inline-flex px-2.5 py-1 text-xs font-medium rounded-full ${getDepartmentBadge(patient.department)}`}>
@@ -413,8 +459,12 @@ const DepartmentSelection = () => {
                       <tr>
                         <td colSpan="11" className="px-4 py-8 text-center text-gray-500">
                           <CheckCircle className="mx-auto mb-2 w-12 h-12 text-gray-300" />
-                          <p className="text-lg font-medium text-gray-900">No assignment history</p>
-                          <p className="text-sm">Assigned patients will appear here</p>
+                          <p className="text-lg font-medium text-gray-900">
+                            {searchQuery ? 'No patients found matching your search' : 'No assignment history'}
+                          </p>
+                          <p className="text-sm">
+                            {searchQuery ? 'Try different search terms' : 'Assigned patients will appear here'}
+                          </p>
                         </td>
                       </tr>
                     )}
@@ -423,13 +473,13 @@ const DepartmentSelection = () => {
               </div>
             </div>
 
-            <div className="p-4 space-y-3 md:hidden">
-              {historyPatients.length > 0 ? (
-                historyPatients.map((patient) => (
+            <div className="p-4 space-y-3 md:hidden max-h-[calc(100vh-400px)] overflow-y-auto">
+              {filteredHistoryPatients.length > 0 ? (
+                filteredHistoryPatients.map((patient) => (
                   <div key={patient.id} className="p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex-1">
-                        <div className="text-xs font-medium text-blue-600 mb-1">
+                        <div className="text-xs font-medium text-green-600 mb-1">
                           {patient.admissionNo}
                         </div>
                         <h3 className="text-sm font-semibold text-gray-900">
@@ -475,7 +525,9 @@ const DepartmentSelection = () => {
               ) : (
                 <div className="p-8 text-center bg-white">
                   <CheckCircle className="mx-auto mb-2 w-12 h-12 text-gray-300" />
-                  <p className="text-sm font-medium text-gray-900">No assignment history</p>
+                  <p className="text-sm font-medium text-gray-900">
+                    {searchQuery ? 'No patients found' : 'No assignment history'}
+                  </p>
                 </div>
               )}
             </div>
@@ -483,7 +535,6 @@ const DepartmentSelection = () => {
         )}
       </div>
 
-      {/* Assign Department Modal */}
       {showAssignModal && selectedPatient && (
         <div className="overflow-y-auto fixed inset-0 z-50 flex justify-center items-center p-4 bg-black bg-opacity-50 transition-opacity duration-300">
           <div className="relative w-full max-w-md bg-white rounded-lg shadow-xl animate-scale-in">
@@ -542,7 +593,7 @@ const DepartmentSelection = () => {
                   <select
                     value={selectedDepartment}
                     onChange={(e) => setSelectedDepartment(e.target.value)}
-                    className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                   >
                     <option value="">Select Department</option>
                     <option value="OPD">OPD (Out-Patient Department)</option>
@@ -569,7 +620,7 @@ const DepartmentSelection = () => {
                 <button
                   type="button"
                   onClick={handleAssignDepartment}
-                  className="px-4 py-2 w-full font-medium text-white bg-blue-600 rounded-lg transition-colors hover:bg-blue-700 sm:w-auto"
+                  className="px-4 py-2 w-full font-medium text-white bg-green-600 rounded-lg transition-colors hover:bg-green-700 sm:w-auto"
                 >
                   Assign Department
                 </button>

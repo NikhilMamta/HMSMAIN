@@ -234,7 +234,7 @@ const LabAdvice = () => {
           onClick={() => setActiveTab('pending')}
           className={`flex-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
             activeTab === 'pending'
-              ? 'bg-blue-600 text-white'
+              ? 'bg-green-600 text-white'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
         >
@@ -244,7 +244,7 @@ const LabAdvice = () => {
           onClick={() => setActiveTab('history')}
           className={`flex-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
             activeTab === 'history'
-              ? 'bg-blue-600 text-white'
+              ? 'bg-green-600 text-white'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
         >
@@ -282,12 +282,12 @@ const LabAdvice = () => {
                       <td className="px-4 py-3 text-sm whitespace-nowrap">
                         <button
                           onClick={() => handleActionClick(patient)}
-                          className="px-3 py-1.5 text-white bg-blue-600 rounded-lg shadow-sm hover:bg-blue-700"
+                          className="px-3 py-1.5 text-white bg-green-600 rounded-lg shadow-sm hover:bg-green-700"
                         >
                           Process
                         </button>
                       </td>
-                      <td className="px-4 py-3 text-sm font-medium text-blue-600 whitespace-nowrap">{patient.uniqueNumber}</td>
+                      <td className="px-4 py-3 text-sm font-medium text-green-600 whitespace-nowrap">{patient.uniqueNumber}</td>
                       <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{patient.patientName}</td>
                       <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{patient.phoneNumber}</td>
                       <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{patient.attenderName}</td>
@@ -320,12 +320,12 @@ const LabAdvice = () => {
                 <div key={patient.id} className="p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
                   <div className="flex justify-between items-start mb-3">
                     <div>
-                      <div className="text-xs font-medium text-blue-600 mb-1">{patient.uniqueNumber}</div>
+                      <div className="text-xs font-medium text-green-600 mb-1">{patient.uniqueNumber}</div>
                       <h3 className="text-sm font-semibold text-gray-900">{patient.patientName}</h3>
                     </div>
                     <button
                       onClick={() => handleActionClick(patient)}
-                      className="flex-shrink-0 px-3 py-1.5 text-xs text-white bg-blue-600 rounded-lg shadow-sm"
+                      className="flex-shrink-0 px-3 py-1.5 text-xs text-white bg-green-600 rounded-lg shadow-sm"
                     >
                       Process
                     </button>
@@ -391,7 +391,7 @@ const LabAdvice = () => {
           {historyAdvices.length > 0 ? (
             historyAdvices.map((record) => (
               <tr key={record.adviceId} className="hover:bg-gray-50">
-                <td className="px-4 py-3 text-sm font-medium text-blue-600 whitespace-nowrap">{record.uniqueNumber}</td>
+                <td className="px-4 py-3 text-sm font-medium text-green-600 whitespace-nowrap">{record.uniqueNumber}</td>
                 <td className="px-4 py-3 text-sm font-medium text-green-600 whitespace-nowrap">{record.adviceNo}</td>
                 <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{record.patientName}</td>
                 <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{record.phoneNumber}</td>
@@ -430,7 +430,7 @@ const LabAdvice = () => {
                 <td className="px-4 py-3 text-sm whitespace-nowrap">
                   <button
                     onClick={() => handleViewClick(record)}
-                    className="flex gap-1 items-center px-3 py-1.5 text-blue-600 bg-blue-50 rounded-lg shadow-sm hover:bg-blue-100"
+                    className="flex gap-1 items-center px-3 py-1.5 text-green-600 bg-green-50 rounded-lg shadow-sm hover:bg-green-100"
                   >
                     <Eye className="w-4 h-4" />
                     View
@@ -457,14 +457,14 @@ const LabAdvice = () => {
           <div key={record.adviceId} className="p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
             <div className="flex justify-between items-start mb-3">
               <div>
-                <div className="text-xs font-medium text-blue-600 mb-1">{record.uniqueNumber}</div>
+                <div className="text-xs font-medium text-green-600 mb-1">{record.uniqueNumber}</div>
                 <div className="text-xs font-medium text-green-600 mb-1">{record.adviceNo}</div>
                 <h3 className="text-sm font-semibold text-gray-900">{record.patientName}</h3>
                 <div className="text-xs text-gray-500 mt-1">{record.phoneNumber}</div>
               </div>
               <button
                 onClick={() => handleViewClick(record)}
-                className="flex-shrink-0 px-3 py-1.5 text-xs text-blue-600 bg-blue-50 rounded-lg"
+                className="flex-shrink-0 px-3 py-1.5 text-xs text-green-600 bg-green-50 rounded-lg"
               >
                 <Eye className="w-4 h-4" />
               </button>
@@ -516,7 +516,7 @@ const LabAdvice = () => {
 
             <div className="p-4 md:p-6">
               {/* Patient Info (Read-only) */}
-              <div className="p-4 mb-6 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="p-4 mb-6 bg-green-50 rounded-lg border border-green-200">
                 <h3 className="mb-3 text-sm font-semibold text-gray-900">Patient Information</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
                   <div>
@@ -555,7 +555,7 @@ const LabAdvice = () => {
                       name="priority"
                       value={formData.priority}
                       onChange={handleInputChange}
-                      className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                     >
                       <option value="High">High</option>
                       <option value="Medium">Medium</option>
@@ -569,7 +569,7 @@ const LabAdvice = () => {
                       name="category"
                       value={formData.category}
                       onChange={handleInputChange}
-                      className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                     >
                       <option value="">Select Category</option>
                       <option value="Pathology">Pathology</option>
@@ -592,7 +592,7 @@ const LabAdvice = () => {
                               type="checkbox"
                               checked={formData.pathologyTests.includes(test)}
                               onChange={() => handleCheckboxChange(test, 'pathology')}
-                              className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                              className="mt-1 rounded border-gray-300 text-green-600 focus:ring-green-500"
                             />
                             <span className="text-sm text-gray-700">{test}</span>
                           </label>
@@ -611,7 +611,7 @@ const LabAdvice = () => {
                         name="radiologyType"
                         value={formData.radiologyType}
                         onChange={handleInputChange}
-                        className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                       >
                         <option value="">Select Type</option>
                         <option value="X-ray">X-ray</option>
@@ -633,7 +633,7 @@ const LabAdvice = () => {
                                   type="checkbox"
                                   checked={formData.radiologyTests.includes(test)}
                                   onChange={() => handleCheckboxChange(test, 'radiology')}
-                                  className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                  className="mt-1 rounded border-gray-300 text-green-600 focus:ring-green-500"
                                 />
                                 <span className="text-sm text-gray-700">{test}</span>
                               </label>
@@ -654,7 +654,7 @@ const LabAdvice = () => {
                     onChange={handleInputChange}
                     rows="3"
                     placeholder="Add any additional notes or instructions..."
-                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                   />
                 </div>
               </div>
@@ -680,7 +680,7 @@ const LabAdvice = () => {
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="px-6 py-2 w-full font-medium text-white bg-blue-600 rounded-lg transition-colors hover:bg-blue-700 sm:w-auto"
+                  className="px-6 py-2 w-full font-medium text-white bg-green-600 rounded-lg transition-colors hover:bg-green-700 sm:w-auto"
                 >
                   Submit
                 </button>
@@ -706,7 +706,7 @@ const LabAdvice = () => {
 
             <div className="p-4 md:p-6 space-y-6">
               {/* Patient Information */}
-              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="p-4 bg-green-50 rounded-lg border border-green-200">
                 <h3 className="mb-3 text-sm font-semibold text-gray-900">Patient Information</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
                   <div>
@@ -781,7 +781,7 @@ const LabAdvice = () => {
                       <span className="text-gray-600">Pathology Tests ({viewingRecord.pathologyTests.length}):</span>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {viewingRecord.pathologyTests.map((test, index) => (
-                          <span key={index} className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">
+                          <span key={index} className="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full">
                             {test}
                           </span>
                         ))}
@@ -834,7 +834,7 @@ const LabAdvice = () => {
               <div className="flex justify-end">
                 <button
                   onClick={() => setShowViewModal(false)}
-                  className="px-6 py-2 font-medium text-white bg-blue-600 rounded-lg transition-colors hover:bg-blue-700"
+                  className="px-6 py-2 font-medium text-white bg-green-600 rounded-lg transition-colors hover:bg-green-700"
                 >
                   Close
                 </button>

@@ -150,10 +150,10 @@ const Pathology = () => {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div className="p-4 bg-white rounded-lg border border-blue-200 shadow-sm">
+        <div className="p-4 bg-white rounded-lg border border-green-200 shadow-sm">
           <div className="flex flex-col">
             <span className="text-xs font-medium text-gray-600 uppercase">Total Records</span>
-            <span className="text-2xl font-bold text-blue-600 mt-1">{pendingRecords.length + historyRecords.length}</span>
+            <span className="text-2xl font-bold text-green-600 mt-1">{pendingRecords.length + historyRecords.length}</span>
           </div>
         </div>
 
@@ -187,7 +187,7 @@ const Pathology = () => {
           onClick={() => setActiveTab('pending')}
           className={`flex-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
             activeTab === 'pending'
-              ? 'bg-blue-600 text-white'
+              ? 'bg-green-600 text-white'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
         >
@@ -197,7 +197,7 @@ const Pathology = () => {
           onClick={() => setActiveTab('history')}
           className={`flex-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
             activeTab === 'history'
-              ? 'bg-blue-600 text-white'
+              ? 'bg-green-600 text-white'
               : 'text-gray-600 hover:bg-gray-100'
           }`}
         >
@@ -236,12 +236,12 @@ const Pathology = () => {
                       <td className="px-4 py-3 text-sm whitespace-nowrap">
                         <button
                           onClick={() => handleActionClick(record)}
-                          className="px-3 py-1.5 text-white bg-blue-600 rounded-lg shadow-sm hover:bg-blue-700"
+                          className="px-3 py-1.5 text-white bg-green-600 rounded-lg shadow-sm hover:bg-green-700"
                         >
                           Process
                         </button>
                       </td>
-                      <td className="px-4 py-3 text-sm font-medium text-blue-600 whitespace-nowrap">{record.uniqueNumber}</td>
+                      <td className="px-4 py-3 text-sm font-medium text-green-600 whitespace-nowrap">{record.uniqueNumber}</td>
                       <td className="px-4 py-3 text-sm font-medium text-green-600 whitespace-nowrap">{record.adviceNo || 'N/A'}</td>
                       <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{record.patientName}</td>
                       <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{record.phoneNumber}</td>
@@ -285,13 +285,13 @@ const Pathology = () => {
                 <div key={record.paymentId || record.adviceId} className="p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
                   <div className="flex justify-between items-start mb-3">
                     <div>
-                      <div className="text-xs font-medium text-blue-600 mb-1">{record.uniqueNumber}</div>
+                      <div className="text-xs font-medium text-green-600 mb-1">{record.uniqueNumber}</div>
                       <div className="text-xs font-medium text-green-600 mb-1">{record.adviceNo || 'N/A'}</div>
                       <h3 className="text-sm font-semibold text-gray-900">{record.patientName}</h3>
                     </div>
                     <button
                       onClick={() => handleActionClick(record)}
-                      className="flex-shrink-0 px-3 py-1.5 text-xs text-white bg-blue-600 rounded-lg shadow-sm"
+                      className="flex-shrink-0 px-3 py-1.5 text-xs text-white bg-green-600 rounded-lg shadow-sm"
                     >
                       Process
                     </button>
@@ -357,7 +357,7 @@ const Pathology = () => {
                 {historyRecords.length > 0 ? (
                   historyRecords.map((record) => (
                     <tr key={record.paymentId || record.adviceId} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm font-medium text-blue-600 whitespace-nowrap">{record.uniqueNumber}</td>
+                      <td className="px-4 py-3 text-sm font-medium text-green-600 whitespace-nowrap">{record.uniqueNumber}</td>
                       <td className="px-4 py-3 text-sm font-medium text-green-600 whitespace-nowrap">{record.adviceNo || 'N/A'}</td>
                       <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{record.patientName}</td>
                       <td className="px-4 py-3 text-sm text-gray-900 whitespace-nowrap">{record.phoneNumber}</td>
@@ -383,7 +383,7 @@ const Pathology = () => {
                       <td className="px-4 py-3 text-sm whitespace-nowrap">
                         <button
                           onClick={() => handleViewClick(record)}
-                          className="flex gap-1 items-center px-3 py-1.5 text-blue-600 bg-blue-50 rounded-lg shadow-sm hover:bg-blue-100"
+                          className="flex gap-1 items-center px-3 py-1.5 text-green-600 bg-green-50 rounded-lg shadow-sm hover:bg-green-100"
                         >
                           <Eye className="w-4 h-4" />
                           View
@@ -411,13 +411,13 @@ const Pathology = () => {
                 <div key={record.paymentId || record.adviceId} className="p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
                   <div className="flex justify-between items-start mb-3">
                     <div>
-                      <div className="text-xs font-medium text-blue-600 mb-1">{record.uniqueNumber}</div>
+                      <div className="text-xs font-medium text-green-600 mb-1">{record.uniqueNumber}</div>
                       <div className="text-xs font-medium text-green-600 mb-1">{record.adviceNo || 'N/A'}</div>
                       <h3 className="text-sm font-semibold text-gray-900">{record.patientName}</h3>
                     </div>
                     <button
                       onClick={() => handleViewClick(record)}
-                      className="flex-shrink-0 px-3 py-1.5 text-xs text-blue-600 bg-blue-50 rounded-lg"
+                      className="flex-shrink-0 px-3 py-1.5 text-xs text-green-600 bg-green-50 rounded-lg"
                     >
                       <Eye className="w-4 h-4" />
                     </button>
@@ -466,7 +466,7 @@ const Pathology = () => {
             </div>
 
             <div className="p-4 md:p-6">
-              <div className="p-4 mb-6 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="p-4 mb-6 bg-green-50 rounded-lg border border-green-200">
                 <h3 className="mb-3 text-sm font-semibold text-gray-900">Patient Information</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
                   <div>
@@ -525,7 +525,7 @@ const Pathology = () => {
                     />
                     <label
                       htmlFor="report-upload"
-                      className="flex flex-col items-center justify-center px-4 py-6 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-colors"
+                      className="flex flex-col items-center justify-center px-4 py-6 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer hover:border-green-500 hover:bg-green-50 transition-colors"
                     >
                       {reportPreview ? (
                         <div className="text-center">
@@ -559,7 +559,7 @@ const Pathology = () => {
                     onChange={handleInputChange}
                     rows="4"
                     placeholder="Enter your remarks here..."
-                    className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                   ></textarea>
                 </div>
               </div>
@@ -584,7 +584,7 @@ const Pathology = () => {
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="px-6 py-2 w-full font-medium text-white bg-blue-600 rounded-lg transition-colors hover:bg-blue-700 sm:w-auto"
+                  className="px-6 py-2 w-full font-medium text-white bg-green-600 rounded-lg transition-colors hover:bg-green-700 sm:w-auto"
                 >
                   Save Report
                 </button>
@@ -609,7 +609,7 @@ const Pathology = () => {
             </div>
 
             <div className="p-4 md:p-6 space-y-6">
-              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+              <div className="p-4 bg-green-50 rounded-lg border border-green-200">
                 <h3 className="mb-3 text-sm font-semibold text-gray-900">Patient Information</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
                   <div>
@@ -644,7 +644,7 @@ const Pathology = () => {
                     <span className="text-gray-600">Tests:</span>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {viewingRecord.pathologyTests?.map((test, index) => (
-                        <span key={index} className="px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">
+                        <span key={index} className="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full">
                           {test}
                         </span>
                       ))}
@@ -679,7 +679,7 @@ const Pathology = () => {
                   />
                   <button
                     onClick={() => handleViewReport(viewingRecord.report)}
-                    className="w-full px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                    className="w-full px-4 py-2 text-sm font-medium text-green-600 bg-green-50 rounded-lg hover:bg-green-100 transition-colors"
                   >
                     Open in Full Screen
                   </button>
@@ -689,7 +689,7 @@ const Pathology = () => {
               <div className="flex justify-end">
                 <button
                   onClick={() => setShowViewModal(false)}
-                  className="px-6 py-2 font-medium text-white bg-blue-600 rounded-lg transition-colors hover:bg-blue-700"
+                  className="px-6 py-2 font-medium text-white bg-green-600 rounded-lg transition-colors hover:bg-green-700"
                 >
                   Close
                 </button>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, X, Edit2, Save, UserPlus } from 'lucide-react';
+import { Plus, X, Edit2, Save, UserPlus, Search, Filter } from 'lucide-react';
 
 // This is the main component for the Admission page
 const Admission = () => {
@@ -7,6 +7,8 @@ const Admission = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [modalError, setModalError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterDate, setFilterDate] = useState('');
   const [formData, setFormData] = useState({
     patientName: '',
     phoneNumber: '',
@@ -84,6 +86,19 @@ const Admission = () => {
     
     return `ADM-${String(nextNumber).padStart(3, '0')}`;
   };
+
+  // Filter patients based on search query and date filter
+  const filteredPatients = patients.filter(patient => {
+    const matchesSearch = searchQuery === '' || 
+      patient.patientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      patient.phoneNumber.includes(searchQuery) ||
+      patient.admissionNo.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      patient.attenderName.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    const matchesDate = filterDate === '' || patient.dateOfBirth === filterDate;
+    
+    return matchesSearch && matchesDate;
+  });
 
   // Updates form data state on input change
   const handleInputChange = (e) => {
@@ -185,181 +200,215 @@ const Admission = () => {
   );
 
   return (
-    <div className="p-3 space-y-4 md:p-6 bg-gray-50 min-h-screen">
+    <div className="p-1 space-y-2 md:p-0 bg-gray-50 min-h-[75vh]">
       <div className="flex flex-col gap-3 justify-between items-start sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 md:text-3xl">
             Patient Admission
           </h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Manage patient admissions and records
-          </p>
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="flex gap-2 items-center justify-center px-4 py-2.5 w-full text-white bg-blue-600 rounded-lg shadow-sm transition-colors hover:bg-blue-700 sm:w-auto"
+          className="flex gap-2 items-center justify-center px-4 py-2.5 w-full text-white bg-green-600 rounded-lg shadow-sm transition-colors hover:bg-green-700 sm:w-auto"
         >
           <Plus className="w-5 h-5" />
           Patient Admission
         </button>
       </div>
 
-      {/* Desktop Table View */}
-      <div className="hidden overflow-x-auto bg-white rounded-lg border border-gray-200 shadow-sm md:block">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Admission No</th>
-              <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Patient Name</th>
-              <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Phone Number</th>
-              <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Attender Name</th>
-              <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Attender Mobile</th>
-              <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Reason For Visit</th>
-              <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Date of Birth</th>
-              <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Age</th>
-              <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Gender</th>
-              <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Action</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {patients.length > 0 ? (
-              patients.map((patient) => (
-                <tr key={patient.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-medium text-gray-700 whitespace-nowrap">
-                    {patient.admissionNo}
-                  </td>
-                  <td className="px-4 py-3 text-sm whitespace-nowrap">
-                    {editingId === patient.id ? (
-                      <input
-                        type="text"
-                        value={patient.patientName}
-                        onChange={(e) => handleEditChange(patient.id, 'patientName', e.target.value)}
-                        className="px-2 py-1 w-full border border-gray-300 rounded"
-                      />
-                    ) : (
-                      <span className="text-gray-900">{patient.patientName}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-sm whitespace-nowrap">
-                    {editingId === patient.id ? (
-                      <input
-                        type="text"
-                        value={patient.phoneNumber}
-                        onChange={(e) => handleEditChange(patient.id, 'phoneNumber', e.target.value)}
-                        className="px-2 py-1 w-full border border-gray-300 rounded"
-                      />
-                    ) : (
-                      <span className="text-gray-900">{patient.phoneNumber}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-sm whitespace-nowrap">
-                    {editingId === patient.id ? (
-                      <input
-                        type="text"
-                        value={patient.attenderName}
-                        onChange={(e) => handleEditChange(patient.id, 'attenderName', e.target.value)}
-                        className="px-2 py-1 w-full border border-gray-300 rounded"
-                      />
-                    ) : (
-                      <span className="text-gray-900">{patient.attenderName}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-sm whitespace-nowrap">
-                    {editingId === patient.id ? (
-                      <input
-                        type="text"
-                        value={patient.attenderMobile}
-                        onChange={(e) => handleEditChange(patient.id, 'attenderMobile', e.target.value)}
-                        className="px-2 py-1 w-full border border-gray-300 rounded"
-                      />
-                    ) : (
-                      <span className="text-gray-900">{patient.attenderMobile}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-sm whitespace-nowrap">
-                    {editingId === patient.id ? (
-                      <input
-                        type="text"
-                        value={patient.reasonForVisit}
-                        onChange={(e) => handleEditChange(patient.id, 'reasonForVisit', e.target.value)}
-                        className="px-2 py-1 w-full border border-gray-300 rounded"
-                      />
-                    ) : (
-                      <span className="text-gray-900">{patient.reasonForVisit}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-sm whitespace-nowrap">
-                    {editingId === patient.id ? (
-                      <input
-                        type="date"
-                        value={patient.dateOfBirth || ''}
-                        onChange={(e) => handleEditChange(patient.id, 'dateOfBirth', e.target.value)}
-                        className="px-2 py-1 w-full border border-gray-300 rounded"
-                      />
-                    ) : (
-                      <span className="text-gray-900">{formatDateForDisplay(patient.dateOfBirth)}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-sm whitespace-nowrap">
-                    <span className="text-gray-900">{patient.age}</span>
-                  </td>
-                  <td className="px-4 py-3 text-sm whitespace-nowrap">
-                    {editingId === patient.id ? (
-                      <select
-                        value={patient.gender}
-                        onChange={(e) => handleEditChange(patient.id, 'gender', e.target.value)}
-                        className="px-2 py-1 border border-gray-300 rounded"
-                      >
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
-                        <option value="Other">Other</option>
-                      </select>
-                    ) : (
-                      <span className="text-gray-900">{patient.gender}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-sm whitespace-nowrap">
-                    {editingId === patient.id ? (
-                      <button
-                        onClick={() => handleSaveEdit(patient.id)}
-                        className="flex gap-1 items-center px-3 py-1.5 text-white bg-green-600 rounded-lg shadow-sm hover:bg-green-700"
-                      >
-                        <Save className="w-4 h-4" />
-                        Save
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => handleEdit(patient.id)}
-                        className="flex gap-1 items-center px-3 py-1.5 text-white bg-blue-600 rounded-lg shadow-sm hover:bg-blue-700"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                        Edit
-                      </button>
-                    )}
+      {/* Search and Filter Section */}
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search by name, phone, admission no..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
+          />
+        </div>
+        <div className="relative sm:w-64">
+          <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <input
+            type="date"
+            value={filterDate}
+            onChange={(e) => setFilterDate(e.target.value)}
+            className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
+          />
+          {filterDate && (
+            <button
+              onClick={() => setFilterDate('')}
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Desktop Table View with Fixed Header */}
+      <div className="hidden md:block bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+        <div className="overflow-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50 sticky top-0 z-10">
+              <tr>
+                <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase bg-gray-50">Admission No</th>
+                <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase bg-gray-50">Patient Name</th>
+                <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase bg-gray-50">Phone Number</th>
+                <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase bg-gray-50">Attender Name</th>
+                <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase bg-gray-50">Attender Mobile</th>
+                <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase bg-gray-50">Reason For Visit</th>
+                <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase bg-gray-50">Date of Birth</th>
+                <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase bg-gray-50">Age</th>
+                <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase bg-gray-50">Gender</th>
+                <th className="px-4 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase bg-gray-50">Action</th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-y">
+              {filteredPatients.length > 0 ? (
+                filteredPatients.map((patient) => (
+                 <tr key={patient.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-medium text-gray-700 whitespace-nowrap">
+                      {patient.admissionNo}
+                    </td>
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                      {editingId === patient.id ? (
+                        <input
+                          type="text"
+                          value={patient.patientName}
+                          onChange={(e) => handleEditChange(patient.id, 'patientName', e.target.value)}
+                          className="px-2 py-1 w-full border border-gray-300 rounded"
+                        />
+                      ) : (
+                        <span className="text-gray-900">{patient.patientName}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                      {editingId === patient.id ? (
+                        <input
+                          type="text"
+                          value={patient.phoneNumber}
+                          onChange={(e) => handleEditChange(patient.id, 'phoneNumber', e.target.value)}
+                          className="px-2 py-1 w-full border border-gray-300 rounded"
+                        />
+                      ) : (
+                        <span className="text-gray-900">{patient.phoneNumber}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                      {editingId === patient.id ? (
+                        <input
+                          type="text"
+                          value={patient.attenderName}
+                          onChange={(e) => handleEditChange(patient.id, 'attenderName', e.target.value)}
+                          className="px-2 py-1 w-full border border-gray-300 rounded"
+                        />
+                      ) : (
+                        <span className="text-gray-900">{patient.attenderName}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                      {editingId === patient.id ? (
+                        <input
+                          type="text"
+                          value={patient.attenderMobile}
+                          onChange={(e) => handleEditChange(patient.id, 'attenderMobile', e.target.value)}
+                          className="px-2 py-1 w-full border border-gray-300 rounded"
+                        />
+                      ) : (
+                        <span className="text-gray-900">{patient.attenderMobile}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                      {editingId === patient.id ? (
+                        <input
+                          type="text"
+                          value={patient.reasonForVisit}
+                          onChange={(e) => handleEditChange(patient.id, 'reasonForVisit', e.target.value)}
+                          className="px-2 py-1 w-full border border-gray-300 rounded"
+                        />
+                      ) : (
+                        <span className="text-gray-900">{patient.reasonForVisit}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                      {editingId === patient.id ? (
+                        <input
+                          type="date"
+                          value={patient.dateOfBirth || ''}
+                          onChange={(e) => handleEditChange(patient.id, 'dateOfBirth', e.target.value)}
+                          className="px-2 py-1 w-full border border-gray-300 rounded"
+                        />
+                      ) : (
+                        <span className="text-gray-900">{formatDateForDisplay(patient.dateOfBirth)}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                      <span className="text-gray-900">{patient.age}</span>
+                    </td>
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                      {editingId === patient.id ? (
+                        <select
+                          value={patient.gender}
+                          onChange={(e) => handleEditChange(patient.id, 'gender', e.target.value)}
+                          className="px-2 py-1 border border-gray-300 rounded"
+                        >
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      ) : (
+                        <span className="text-gray-900">{patient.gender}</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-sm whitespace-nowrap">
+                      {editingId === patient.id ? (
+                        <button
+                          onClick={() => handleSaveEdit(patient.id)}
+                          className="flex gap-1 items-center px-3 py-1.5 text-white bg-green-600 rounded-lg shadow-sm hover:bg-green-700"
+                        >
+                          <Save className="w-4 h-4" />
+                          Save
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleEdit(patient.id)}
+                          className="flex gap-1 items-center px-3 py-1.5 text-white bg-green-600 rounded-lg shadow-sm hover:bg-green-700"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                          Edit
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="10" className="px-4 py-8 text-center text-gray-500">
+                    <UserPlus className="mx-auto mb-2 w-12 h-12 text-gray-300" />
+                    <p className="text-lg font-medium text-gray-900">
+                      {searchQuery || filterDate ? 'No patients found matching your filters' : 'No patients yet'}
+                    </p>
+                    <p className="text-sm">
+                      {searchQuery || filterDate ? 'Try adjusting your search or filter' : 'Click "Patient Admission" to get started'}
+                    </p>
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="10" className="px-4 py-8 text-center text-gray-500">
-                  <UserPlus className="mx-auto mb-2 w-12 h-12 text-gray-300" />
-                  <p className="text-lg font-medium text-gray-900">No patients yet</p>
-                  <p className="text-sm">Click "Patient Admission" to get started</p>
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Mobile Card View */}
       <div className="space-y-3 md:hidden">
-        {patients.length > 0 ? (
-          patients.map((patient) => (
+        {filteredPatients.length > 0 ? (
+          filteredPatients.map((patient) => (
             <div key={patient.id} className="p-4 bg-white rounded-lg border border-gray-200 shadow-sm">
               <div className="flex justify-between items-start mb-3">
                 <div>
-                  <div className="text-xs font-medium text-blue-600 mb-1">
+                  <div className="text-xs font-medium text-green-600 mb-1">
                     {patient.admissionNo}
                   </div>
                   {editingId === patient.id ? (
@@ -386,7 +435,7 @@ const Admission = () => {
                 ) : (
                   <button
                     onClick={() => handleEdit(patient.id)}
-                    className="flex flex-shrink-0 gap-1 items-center px-2 py-1 text-xs text-white bg-blue-600 rounded-lg shadow-sm"
+                    className="flex flex-shrink-0 gap-1 items-center px-2 py-1 text-xs text-white bg-green-600 rounded-lg shadow-sm"
                   >
                     <Edit2 className="w-3 h-3" />
                     Edit
@@ -481,8 +530,12 @@ const Admission = () => {
         ) : (
           <div className="p-8 text-center bg-white rounded-lg border border-gray-200 shadow-sm">
             <UserPlus className="mx-auto mb-2 w-12 h-12 text-gray-300" />
-            <p className="text-sm font-medium text-gray-900">No patients yet</p>
-            <p className="text-xs text-gray-600">Click "Patient Admission" to get started</p>
+            <p className="text-sm font-medium text-gray-900">
+              {searchQuery || filterDate ? 'No patients found' : 'No patients yet'}
+            </p>
+            <p className="text-xs text-gray-600">
+              {searchQuery || filterDate ? 'Try adjusting your search or filter' : 'Click "Patient Admission" to get started'}
+            </p>
           </div>
         )}
       </div>
@@ -515,7 +568,7 @@ const Admission = () => {
                     name="patientName"
                     value={formData.patientName}
                     onChange={handleInputChange}
-                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                   />
                 </div>
                 
@@ -528,7 +581,7 @@ const Admission = () => {
                     name="phoneNumber"
                     value={formData.phoneNumber}
                     onChange={handleInputChange}
-                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                   />
                 </div>
                 
@@ -541,7 +594,7 @@ const Admission = () => {
                     name="attenderName"
                     value={formData.attenderName}
                     onChange={handleInputChange}
-                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                   />
                 </div>
                 
@@ -554,7 +607,7 @@ const Admission = () => {
                     name="attenderMobile"
                     value={formData.attenderMobile}
                     onChange={handleInputChange}
-                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                   />
                 </div>
                 
@@ -568,7 +621,7 @@ const Admission = () => {
                     value={formData.dateOfBirth}
                     onChange={handleInputChange}
                     max={new Date().toISOString().split('T')[0]}
-                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                   />
                 </div>
                 
@@ -594,7 +647,7 @@ const Admission = () => {
                     name="gender"
                     value={formData.gender}
                     onChange={handleInputChange}
-                    className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 w-full bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                   >
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -611,7 +664,7 @@ const Admission = () => {
                     value={formData.reasonForVisit}
                     onChange={handleInputChange}
                     rows="3"
-                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 w-full rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500"
                   />
                 </div>
               </div>
@@ -636,7 +689,7 @@ const Admission = () => {
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="px-4 py-2 w-full font-medium text-white bg-blue-600 rounded-lg transition-colors hover:bg-blue-700 sm:w-auto"
+                  className="px-4 py-2 w-full font-medium text-white bg-green-600 rounded-lg transition-colors hover:bg-green-700 sm:w-auto"
                 >
                   Save Patient
                 </button>

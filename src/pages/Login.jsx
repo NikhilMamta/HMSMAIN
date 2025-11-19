@@ -58,7 +58,7 @@ const Login = () => {
                   <span className="text-2xl">🏥</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Welcome Back</h1>
-                <p className="text-gray-600 mt-2 text-sm sm:text-base">Hospital Management System</p>
+                <p className="text-gray-600 mt-2 text-sm sm:text-base">Mamta Super Speciality Hospital</p>
               </div>
 
               {error && (
