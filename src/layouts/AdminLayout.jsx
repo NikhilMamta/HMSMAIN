@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, X, LineChart, History, ChevronDown, ChevronRight, FlaskConical, Pill, UserCheck } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, X, LineChart, History, ChevronDown, ChevronRight, FlaskConical, Pill, UserCheck, User, Stethoscope, Bed } from 'lucide-react';
 
 // Import the actual useAuth from your context
 import { useAuth } from '../contexts/AuthContext';
@@ -17,6 +17,10 @@ const AdminLayout = () => {
   const [labOpen, setLabOpen] = useState(false);
   const [pharmacyOpen, setPharmacyOpen] = useState(false);
   const [dischargeOpen, setDischargeOpen] = useState(false);
+  const [pmsOpen, setPmsOpen] = useState(false);
+  const [picuOpen, setPicuOpen] = useState(false); // Add this line
+  const [nicuOpen, setNicuOpen] = useState(false);
+
 
   // Close sidebar on route change (mobile)
   useEffect(() => {
@@ -40,6 +44,16 @@ const AdminLayout = () => {
     if (location.pathname.startsWith('/admin/discharge')) {
       setDischargeOpen(true);
     }
+    if (location.pathname.startsWith('/admin/pms')) {
+      setPmsOpen(true);
+    }
+    if (location.pathname.startsWith('/admin/picu')) {
+      setPicuOpen(true);
+    }
+    if (location.pathname.startsWith('/admin/nicu')) {
+      setNicuOpen(true);
+    }
+
   }, [location.pathname]);
 
   // Close sidebar on window resize
@@ -87,6 +101,19 @@ const AdminLayout = () => {
     setDischargeOpen(!dischargeOpen);
   };
 
+  const togglePms = () => {
+    setPmsOpen(!pmsOpen);
+  };
+
+  // Add this function
+  const togglePicu = () => {
+    setPicuOpen(!picuOpen);
+  };
+
+  const toggleNicu = () => {
+    setNicuOpen(!nicuOpen);
+  };
+
   const isActive = (path) => {
     return location.pathname === path;
   };
@@ -109,6 +136,18 @@ const AdminLayout = () => {
 
   const isDischargeActive = () => {
     return location.pathname.startsWith('/admin/discharge');
+  };
+
+  const isPmsActive = () => {
+    return location.pathname.startsWith('/admin/pms');
+  };
+
+  const isPicuActive = () => {
+    return location.pathname.startsWith('/admin/picu');
+  };
+
+  const isNicuActive = () => {
+    return location.pathname.startsWith('/admin/nicu');
   };
 
   return (
@@ -173,6 +212,20 @@ const AdminLayout = () => {
               >
                 <LayoutDashboard size={20} className="shrink-0" />
                 <span className="truncate">Dashboard</span>
+              </Link>
+
+              {/* Patient Profile Link */}
+              <Link
+                to="/admin/patient-profile"
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm sm:text-base font-medium ${
+                  isActive('/admin/patient-profile')
+                    ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600'
+                    : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                }`}
+                onClick={closeSidebar}
+              >
+                <User size={20} className="shrink-0" />
+                <span className="truncate">Patient Profile</span>
               </Link>
 
               {/* Admission Dropdown */}
@@ -254,20 +307,10 @@ const AdminLayout = () => {
                     >
                       <span className="truncate">IPD Admission</span>
                     </Link>
-                    <Link
-                      to="/admin/ipd/nurses-task"
-                      className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-xs sm:text-sm font-medium ${
-                        isActive('/admin/ipd/nurses-task')
-                          ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600'
-                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                      }`}
-                      onClick={closeSidebar}
-                    >
-                      <span className="truncate">Nurses Task</span>
-                    </Link>
                   </div>
                 )}
               </div>
+
 
               {/* Lab Dropdown */}
               <div>
@@ -418,6 +461,101 @@ const AdminLayout = () => {
                 )}
               </div>
 
+              {/* PICU Dropdown */}
+              <div>
+                <button
+                  onClick={togglePicu}
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm sm:text-base font-medium ${
+                    isPicuActive()
+                      ? 'bg-blue-50 text-blue-600'
+                      : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                  }`}
+                >
+                  <Bed size={20} className="shrink-0" />
+                  <span className="truncate flex-1 text-left">PICU</span>
+                  {picuOpen ? (
+                    <ChevronDown size={16} className="shrink-0" />
+                  ) : (
+                    <ChevronRight size={16} className="shrink-0" />
+                  )}
+                </button>
+                
+                {picuOpen && (
+                  <div className="ml-4 mt-1 space-y-1 border-l-2 border-gray-200 pl-2">
+                    <Link
+                      to="/admin/picu"
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-xs sm:text-sm font-medium ${
+                        isActive('/admin/picu')
+                          ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600'
+                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                      }`}
+                      onClick={closeSidebar}
+                    >
+                      <span className="truncate">PICU Dashboard</span>
+                    </Link>
+                    <Link
+                      to="/admin/picu/task"
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-xs sm:text-sm font-medium ${
+                        isActive('/admin/picu/task')
+                          ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600'
+                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                      }`}
+                      onClick={closeSidebar}
+                    >
+                      <span className="truncate">PICU Tasks</span>
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* NICU Dropdown */}
+<div>
+  <button
+    onClick={toggleNicu}
+    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm sm:text-base font-medium ${
+      isNicuActive()
+        ? 'bg-blue-50 text-blue-600'
+        : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+    }`}
+  >
+    <Bed size={20} className="shrink-0" />
+    <span className="truncate flex-1 text-left">NICU</span>
+    {nicuOpen ? (
+      <ChevronDown size={16} className="shrink-0" />
+    ) : (
+      <ChevronRight size={16} className="shrink-0" />
+    )}
+  </button>
+
+  {nicuOpen && (
+    <div className="ml-4 mt-1 space-y-1 border-l-2 border-gray-200 pl-2">
+      <Link
+        to="/admin/nicu"
+        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-xs sm:text-sm font-medium ${
+          isActive('/admin/nicu')
+            ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600'
+            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+        }`}
+        onClick={closeSidebar}
+      >
+        <span className="truncate">NICU Dashboard</span>
+      </Link>
+
+      <Link
+        to="/admin/nicu/task"
+        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-xs sm:text-sm font-medium ${
+          isActive('/admin/nicu/task')
+            ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600'
+            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+        }`}
+        onClick={closeSidebar}
+      >
+        <span className="truncate">NICU Tasks</span>
+      </Link>
+    </div>
+  )}
+</div>
+
               {/* Discharge Dropdown */}
               <div>
                 <button
@@ -505,6 +643,53 @@ const AdminLayout = () => {
                     >
                       <span className="truncate">Discharge Bill</span>
                     </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* PMS Dropdown */}
+              <div>
+                <button
+                  onClick={togglePms}
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 text-sm sm:text-base font-medium ${
+                    isPmsActive()
+                      ? 'bg-blue-50 text-blue-600'
+                      : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                  }`}
+                >
+                  <Stethoscope size={20} className="shrink-0" />
+                  <span className="truncate flex-1 text-left">PMS</span>
+                  {pmsOpen ? (
+                    <ChevronDown size={16} className="shrink-0" />
+                  ) : (
+                    <ChevronRight size={16} className="shrink-0" />
+                  )}
+                </button>
+                
+                {pmsOpen && (
+                  <div className="ml-4 mt-1 space-y-1 border-l-2 border-gray-200 pl-2">
+                    <Link
+                      to="/admin/pms/nurses-task"
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-xs sm:text-sm font-medium ${
+                        isActive('/admin/pms/nurses-task')
+                          ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600'
+                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                      }`}
+                      onClick={closeSidebar}
+                    >
+                      <span className="truncate">Nurses Task</span>
+                    </Link>
+                    {/* <Link
+                      to="/admin/pms/rmo-task"
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 text-xs sm:text-sm font-medium ${
+                        isActive('/admin/pms/rmo-task')
+                          ? 'bg-blue-50 text-blue-600 border-r-4 border-blue-600'
+                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                      }`}
+                      onClick={closeSidebar}
+                    >
+                      <span className="truncate">RMO Task</span>
+                    </Link> */}
                   </div>
                 )}
               </div>

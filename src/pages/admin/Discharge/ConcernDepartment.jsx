@@ -181,7 +181,7 @@ const ConcernDepartment = () => {
             }`}
           >
             <Building2 className="w-5 h-5" />
-            Submit Selected
+            Submit
           </button>
         )}
       </div>

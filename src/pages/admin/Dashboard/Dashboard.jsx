@@ -15,8 +15,8 @@ import {
 
 // --- [UPDATED] Import local images ---
 // This path assumes your Dashboard.jsx file is in src/pages/admin/
-import womanIcon from "../../Image/Icon/woman.png";
-import manIcon from "../../Image/Icon/Man.png";
+import womanIcon from "/src/Image/Icon/woman.png";
+import manIcon from "/src/Image/Icon/Man.png";
 // --- [END UPDATED] ---
 
 // --- DUMMY DATA ---
@@ -148,7 +148,7 @@ const FilterDropdown = ({ title, value, onChange, options = [] }) => (
       <select
         value={value}
         onChange={onChange}
-        className="w-full px-3 py-2 pr-8 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 appearance-none"
+        className="w-full px-3 py-2 pr-8 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-green-500 appearance-none"
       >
         <option value="All">All</option>
         {options.map((opt) => (
@@ -186,7 +186,7 @@ const StatCard = ({ title, value, lastMonthValue, change, changeType, Icon, bord
   );
 };
 
-const HorizontalBarChart = ({ title, data, colorClass = "bg-blue-500" }) => {
+const HorizontalBarChart = ({ title, data, colorClass = "bg-green-500" }) => {
   const maxValue = Math.max(...data.map((item) => item.value));
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
@@ -283,11 +283,11 @@ const GenderChart = ({ female, male }) => {
 const KPIDashboard = () => {
   // Data for the "Doctor's Treatment Plan" and "Confidence in Treatment" charts
   const treatmentPlanData = [
-    { label: 'Strongly Agree', value: dashboardData.doctorTreatmentPlan.stronglyAgree, color: 'bg-blue-600' },
-    { label: 'Agree', value: dashboardData.doctorTreatmentPlan.agree, color: 'bg-blue-500' },
-    { label: 'Neutral', value: dashboardData.doctorTreatmentPlan.neutral, color: 'bg-blue-400' },
-    { label: 'Disagree', value: dashboardData.doctorTreatmentPlan.disagree, color: 'bg-blue-300' },
-    { label: 'Strongly Disagree', value: dashboardData.doctorTreatmentPlan.stronglyDisagree, color: 'bg-blue-200' }
+    { label: 'Strongly Agree', value: dashboardData.doctorTreatmentPlan.stronglyAgree, color: 'bg-green-600' },
+    { label: 'Agree', value: dashboardData.doctorTreatmentPlan.agree, color: 'bg-green-500' },
+    { label: 'Neutral', value: dashboardData.doctorTreatmentPlan.neutral, color: 'bg-green-400' },
+    { label: 'Disagree', value: dashboardData.doctorTreatmentPlan.disagree, color: 'bg-green-300' },
+    { label: 'Strongly Disagree', value: dashboardData.doctorTreatmentPlan.stronglyDisagree, color: 'bg-green-200' }
   ];
 
   const confidenceData = [
@@ -336,7 +336,7 @@ const KPIDashboard = () => {
         {/* Left Column */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-6">
           <div className="flex items-center gap-3">
-            <Bed className="w-6 h-6 text-blue-600" />
+            <Bed className="w-6 h-6 text-green-600" />
             <h2 className="text-xl font-semibold text-gray-900">Length of Stay</h2>
           </div>
           <div className="flex items-center gap-4">
@@ -347,7 +347,7 @@ const KPIDashboard = () => {
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-blue-100 rounded-full"><DollarSign className="w-10 h-10 text-blue-500" /></div>
+            <div className="p-3 bg-green-100 rounded-full"><DollarSign className="w-10 h-10 text-green-500" /></div>
             <div>
               <p className="text-sm text-gray-600">Operational Cost</p>
               <p className="text-3xl font-bold text-gray-900">${dashboardData.operationalCost.toLocaleString()}K</p>
@@ -367,7 +367,7 @@ const KPIDashboard = () => {
           {/* Patient Satisfaction */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <div className="flex items-center gap-3 mb-4">
-              <Activity className="w-6 h-6 text-blue-600" />
+              <Activity className="w-6 h-6 text-green-600" />
               <h2 className="text-xl font-semibold text-gray-900">Patient Satisfaction</h2>
             </div>
             <div className="flex justify-center mb-4">
@@ -375,7 +375,7 @@ const KPIDashboard = () => {
             </div>
             <div className="flex justify-between items-center text-sm font-medium">
               <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-purple-500"></div>{dashboardData.patientSatisfaction.poor}% Poor</span>
-              <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-blue-500"></div>{dashboardData.patientSatisfaction.good}% Good</span>
+              <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-green-500"></div>{dashboardData.patientSatisfaction.good}% Good</span>
               <span className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-yellow-400"></div>{dashboardData.patientSatisfaction.excellent}% Excellent</span>
             </div>
           </div>
@@ -383,7 +383,7 @@ const KPIDashboard = () => {
           {/* Doctor's Treatment Plan */}
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <div className="flex items-center gap-3 mb-4">
-              <ClipboardList className="w-6 h-6 text-blue-600" />
+              <ClipboardList className="w-6 h-6 text-green-600" />
               <h2 className="text-xl font-semibold text-gray-900">Doctor's Treatment Plan</h2>
             </div>
             <div className="space-y-3">
@@ -406,7 +406,7 @@ const KPIDashboard = () => {
         {/* Admission by Division (Updated UI) */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <Activity className="w-6 h-6 text-blue-600" />
+            <Activity className="w-6 h-6 text-green-600" />
             <h2 className="text-xl font-semibold text-gray-900">Admission by Division</h2>
           </div>
           <div className="space-y-3">
@@ -422,7 +422,7 @@ const KPIDashboard = () => {
         {/* Available Staff per Division */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <Users className="w-6 h-6 text-blue-600" />
+            <Users className="w-6 h-6 text-green-600" />
             <h2 className="text-xl font-semibold text-gray-900">Staff per Division</h2>
           </div>
           <div className="space-y-3">
@@ -434,7 +434,7 @@ const KPIDashboard = () => {
                 </div>
                 <div className="bg-gray-200 h-2 rounded-full relative">
                   <div className="bg-gray-400 h-2 rounded-full" style={{ width: `${(item.patients / 60) * 100}%` }}></div>
-                  <div className="bg-blue-500 h-2 rounded-full absolute top-0" style={{ width: `${(item.doctors / 60) * 100}%` }}></div>
+                  <div className="bg-green-500 h-2 rounded-full absolute top-0" style={{ width: `${(item.doctors / 60) * 100}%` }}></div>
                 </div>
               </div>
             ))}
@@ -444,7 +444,7 @@ const KPIDashboard = () => {
         {/* Confidence in Treatment */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <div className="flex items-center gap-3 mb-4">
-            <TrendingUp className="w-6 h-6 text-blue-600" />
+            <TrendingUp className="w-6 h-6 text-green-600" />
             <h2 className="text-xl font-semibold text-gray-900">Confidence in Treatment</h2>
           </div>
           <div className="space-y-3">
@@ -500,7 +500,7 @@ const PatientRecordDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Key Metrics */}
         <div className="space-y-4">
-          <StatCard title="Total Patients" value={patientRecordData.totalPatient} lastMonthValue={302} change={patientRecordData.lastMonthChange} changeType="negative" Icon={Users} borderColorClass="border-blue-500" />
+          <StatCard title="Total Patients" value={patientRecordData.totalPatient} lastMonthValue={302} change={patientRecordData.lastMonthChange} changeType="negative" Icon={Users} borderColorClass="border-green-500" />
           <StatCard title="Patients in ICU" value={patientRecordData.patientInICU} lastMonthValue={16} change={patientRecordData.icuChange} changeType="negative" Icon={Bed} borderColorClass="border-green-500" />
           <StatCard title="Died Patients" value={patientRecordData.totalDiedPatient} lastMonthValue={6} change={patientRecordData.diedChange} changeType="negative" Icon={Activity} borderColorClass="border-red-500" />
           <StatCard title="Re-Admitted Patients" value={patientRecordData.reAdmitPatient} lastMonthValue={19} change={patientRecordData.reAdmitChange} changeType="negative" Icon={Users} borderColorClass="border-yellow-500" />
@@ -532,7 +532,7 @@ const AdminDashboard = () => {
       onClick={() => setActiveTab(tabName)}
       className={`px-4 py-2 font-medium rounded-lg transition-colors duration-200 ${
         activeTab === tabName
-          ? "bg-blue-600 text-white shadow-md"
+          ? "bg-green-600 text-white shadow-md"
           : "text-gray-600 hover:bg-gray-200"
       }`}
     >

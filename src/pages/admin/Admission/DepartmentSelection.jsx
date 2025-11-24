@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Building2, Users, X, CheckCircle, Clock, Activity, AlertTriangle, Search } from 'lucide-react';
 
@@ -16,7 +15,9 @@ const DepartmentSelection = () => {
     pending: 0,
     opd: 0,
     ipd: 0,
-    emergency: 0
+    emergency: 0,
+    picu: 0,
+    nicu: 0
   });
 
   useEffect(() => {
@@ -50,13 +51,17 @@ const DepartmentSelection = () => {
         const opdCount = assigned.filter(p => p.department === 'OPD').length;
         const ipdCount = assigned.filter(p => p.department === 'IPD').length;
         const emergencyCount = assigned.filter(p => p.department === 'Emergency').length;
+        const picuCount = assigned.filter(p => p.department === 'PICU').length;
+        const nicuCount = assigned.filter(p => p.department === 'NICU').length;
 
         setStats({
           total: allPatients.length,
           pending: pending.length,
           opd: opdCount,
           ipd: ipdCount,
-          emergency: emergencyCount
+          emergency: emergencyCount,
+          picu: picuCount,
+          nicu: nicuCount
         });
       }
     } catch (error) {
@@ -130,6 +135,10 @@ const DepartmentSelection = () => {
         return 'bg-purple-100 text-purple-800';
       case 'Emergency':
         return 'bg-red-100 text-red-800';
+      case 'PICU':
+        return 'bg-blue-100 text-blue-800';
+      case 'NICU':
+        return 'bg-pink-100 text-pink-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
@@ -154,7 +163,7 @@ const DepartmentSelection = () => {
 
   return (
     <div className="p-3 space-y-4 md:p-6 bg-gray-50 min-h-[75vh]">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 md:gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-7 md:gap-4">
         <div className="p-3 bg-white rounded-lg border border-gray-200 shadow-sm md:p-4">
           <div className="flex flex-col gap-2">
             <div className="flex justify-between items-start">
@@ -195,13 +204,33 @@ const DepartmentSelection = () => {
           </div>
         </div>
 
-        <div className="col-span-2 lg:col-span-1 p-3 bg-white rounded-lg border border-gray-200 shadow-sm md:p-4">
+        <div className="p-3 bg-white rounded-lg border border-gray-200 shadow-sm md:p-4">
           <div className="flex flex-col gap-2">
             <div className="flex justify-between items-start">
               <p className="text-xs text-gray-600 md:text-sm">Total Emergency</p>
               <AlertTriangle className="w-4 h-4 text-red-600 md:w-5 md:h-5" />
             </div>
             <p className="text-xl font-bold text-red-600 md:text-2xl">{stats.emergency}</p>
+          </div>
+        </div>
+
+        <div className="p-3 bg-white rounded-lg border border-gray-200 shadow-sm md:p-4">
+          <div className="flex flex-col gap-2">
+            <div className="flex justify-between items-start">
+              <p className="text-xs text-gray-600 md:text-sm">Total PICU</p>
+              <Activity className="w-4 h-4 text-blue-600 md:w-5 md:h-5" />
+            </div>
+            <p className="text-xl font-bold text-blue-600 md:text-2xl">{stats.picu}</p>
+          </div>
+        </div>
+
+        <div className="p-3 bg-white rounded-lg border border-gray-200 shadow-sm md:p-4">
+          <div className="flex flex-col gap-2">
+            <div className="flex justify-between items-start">
+              <p className="text-xs text-gray-600 md:text-sm">Total NICU</p>
+              <Activity className="w-4 h-4 text-pink-600 md:w-5 md:h-5" />
+            </div>
+            <p className="text-xl font-bold text-pink-600 md:text-2xl">{stats.nicu}</p>
           </div>
         </div>
       </div>
@@ -599,6 +628,8 @@ const DepartmentSelection = () => {
                     <option value="OPD">OPD (Out-Patient Department)</option>
                     <option value="IPD">IPD (In-Patient Department)</option>
                     <option value="Emergency">Emergency</option>
+                    <option value="PICU">PICU (Pediatric Intensive Care Unit)</option>
+                    <option value="NICU">NICU (Neonatal Intensive Care Unit)</option>
                   </select>
                 </div>
               </div>
